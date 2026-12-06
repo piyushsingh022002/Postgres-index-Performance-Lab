@@ -1,0 +1,16 @@
+# Local benchmark outputs (results/reference-run is committed on purpose)
+results/latest/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+
+# Environment files
+.env

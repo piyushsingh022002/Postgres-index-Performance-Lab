@@ -1,0 +1,67 @@
+SET
+CREATE INDEX
+ANALYZE
+--- Low selectivity (returns ~100% of rows): expect Seq Scan ---
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Seq Scan on users  (cost=0.00..237546.48 rows=9997158 width=55) (actual time=3.998..914.458 rows=10000000 loops=1)
+   Filter: (age >= 20)
+   Buffers: shared hit=26761 read=85821
+   I/O Timings: shared read=109.162
+ Planning:
+   Buffers: shared hit=48 read=1
+   I/O Timings: shared read=0.007
+ Planning Time: 0.216 ms
+ JIT:
+   Functions: 2
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 0.139 ms, Inlining 0.000 ms, Optimization 0.263 ms, Emission 3.722 ms, Total 4.124 ms
+ Execution Time: 1329.440 ms
+(13 rows)
+
+--- High selectivity (returns ~2.5% of rows): expect Bitmap/Index Scan ---
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on users  (cost=2761.89..204838.37 rows=247930 width=55) (actual time=31.415..751.745 rows=250000 loops=1)
+   Recheck Cond: (age = 42)
+   Rows Removed by Index Recheck: 5731760
+   Heap Blocks: exact=46660 lossy=65922
+   Buffers: shared read=112796 written=14249
+   I/O Timings: shared read=205.509 write=31.990
+   ->  Bitmap Index Scan on idx_users_age  (cost=0.00..2699.91 rows=247930 width=0) (actual time=19.125..19.126 rows=250000 loops=1)
+         Index Cond: (age = 42)
+         Buffers: shared read=214
+         I/O Timings: shared read=0.483
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.082 ms
+ JIT:
+   Functions: 2
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 0.173 ms, Inlining 0.000 ms, Optimization 0.193 ms, Emission 2.054 ms, Total 2.421 ms
+ Execution Time: 763.272 ms
+(18 rows)
+
+--- Forcing the index for the 100% case, to see why the planner avoided it ---
+SET
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on users  (cost=111326.41..348872.88 rows=9997158 width=55) (actual time=223.309..1325.674 rows=10000000 loops=1)
+   Recheck Cond: (age >= 20)
+   Heap Blocks: exact=46660 lossy=65922
+   Buffers: shared read=121002
+   I/O Timings: shared read=230.697
+   ->  Bitmap Index Scan on idx_users_age  (cost=0.00..108827.12 rows=9997158 width=0) (actual time=211.178..211.178 rows=10000000 loops=1)
+         Index Cond: (age >= 20)
+         Buffers: shared read=8420
+         I/O Timings: shared read=17.346
+ Planning Time: 0.078 ms
+ JIT:
+   Functions: 2
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 0.169 ms, Inlining 0.000 ms, Optimization 0.196 ms, Emission 2.112 ms, Total 2.476 ms
+ Execution Time: 1717.877 ms
+(15 rows)
+
+RESET
+DROP INDEX

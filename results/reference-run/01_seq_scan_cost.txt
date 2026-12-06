@@ -1,0 +1,58 @@
+psql:scripts/01_seq_scan_cost.sql:10: NOTICE:  index "idx_users_email" does not exist, skipping
+DROP INDEX
+SET
+SET
+--- Planner cost model, computed by hand ---
+ pages  | est_rows | io_cost | tuple_cost | filter_cost | total_estimated_cost 
+--------+----------+---------+------------+-------------+----------------------
+ 112582 | 10000032 |  112582 |  100000.32 |    25000.08 |            237582.40
+(1 row)
+
+--- The planner's own estimate (should match the total above) ---
+                                   QUERY PLAN                                    
+---------------------------------------------------------------------------------
+ Seq Scan on users  (cost=0.00..237582.40 rows=1 width=55)
+   Filter: (email = 'user9999999@example.com'::text)
+ JIT:
+   Functions: 2
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+(5 rows)
+
+--- Actual execution ---
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Seq Scan on users  (cost=0.00..237582.40 rows=1 width=55) (actual time=582.661..582.663 rows=1 loops=1)
+   Filter: (email = 'user9999999@example.com'::text)
+   Rows Removed by Filter: 9999999
+   Buffers: shared hit=26473 read=86109
+   I/O Timings: shared read=105.433
+ Planning Time: 0.028 ms
+ JIT:
+   Functions: 2
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 0.085 ms, Inlining 0.000 ms, Optimization 0.188 ms, Emission 4.041 ms, Total 4.314 ms
+ Execution Time: 582.817 ms
+(11 rows)
+
+--- Same query with parallel workers (default behaviour) ---
+RESET
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..165665.60 rows=1 width=55) (actual time=355.891..363.219 rows=1 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=26505 read=86077
+   I/O Timings: shared read=156.845
+   ->  Parallel Seq Scan on users  (cost=0.00..164665.50 rows=1 width=55) (actual time=337.331..337.332 rows=0 loops=3)
+         Filter: (email = 'user9999999@example.com'::text)
+         Rows Removed by Filter: 3333333
+         Buffers: shared hit=26505 read=86077
+         I/O Timings: shared read=156.845
+ Planning Time: 0.058 ms
+ JIT:
+   Functions: 6
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 0.610 ms, Inlining 0.000 ms, Optimization 0.510 ms, Emission 7.475 ms, Total 8.594 ms
+ Execution Time: 363.428 ms
+(16 rows)
+

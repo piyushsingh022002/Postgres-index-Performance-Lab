@@ -1,0 +1,12 @@
+=== seq_scan: 20 clients, 15s ===
+number of transactions actually processed: 55
+latency average = 6030.622 ms
+tps = 3.316408 (without initial connection time)
+avg CPU per core: 99% 100%
+
+=== index_scan: 20 clients, 15s ===
+number of transactions actually processed: 496526
+latency average = 0.604 ms
+tps = 33105.906885 (without initial connection time)
+avg CPU per core: 93% 94%
+

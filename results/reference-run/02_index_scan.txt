@@ -1,0 +1,24 @@
+SET
+Timing is on.
+CREATE INDEX
+Time: 5620.977 ms (00:05.621)
+Timing is off.
+--- Index size and B-tree depth ---
+ index_size | btree_levels 
+------------+--------------
+ 387 MB     |            4
+(1 row)
+
+--- Lookup via the index ---
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_users_email on users  (cost=0.56..8.58 rows=1 width=55) (actual time=0.037..0.038 rows=1 loops=1)
+   Index Cond: (email = 'user9999999@example.com'::text)
+   Buffers: shared hit=1 read=4
+   I/O Timings: shared read=0.020
+ Planning:
+   Buffers: shared hit=54
+ Planning Time: 0.191 ms
+ Execution Time: 0.076 ms
+(8 rows)
+

@@ -1,0 +1,19 @@
+SET
+psql:scripts/04_write_cost.sql:14: NOTICE:  table "write_cost_results" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+psql:scripts/04_write_cost.sql:65: NOTICE:  indexes=0  insert=2.04s  update=0.44s  delete=0.16s
+psql:scripts/04_write_cost.sql:65: NOTICE:  indexes=1  insert=6.33s  update=1.50s  delete=0.12s
+psql:scripts/04_write_cost.sql:65: NOTICE:  indexes=3  insert=10.52s  update=2.45s  delete=0.17s
+psql:scripts/04_write_cost.sql:65: NOTICE:  indexes=5  insert=12.94s  update=3.10s  delete=0.12s
+DO
+--- Write cost vs number of indexes ---
+ indexes | insert_1m_s | update_200k_s | delete_200k_s | total_size 
+---------+-------------+---------------+---------------+------------
+       0 |        2.04 |          0.44 |          0.16 | 135 MB
+       1 |        6.33 |          1.50 |          0.12 | 224 MB
+       3 |       10.52 |          2.45 |          0.17 | 241 MB
+       5 |       12.94 |          3.10 |          0.12 | 334 MB
+(4 rows)
+
+DROP TABLE

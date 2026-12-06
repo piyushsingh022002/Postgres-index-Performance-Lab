@@ -1,0 +1,26 @@
+# PostgreSQL 16 configured like the benchmark in the video.
+# Start:  docker compose up -d      Stop:  docker compose down -v
+services:
+  db:
+    image: postgres:16
+    container_name: pg-index-lab
+    environment:
+      POSTGRES_PASSWORD: postgres        # local lab only — never reuse this
+      POSTGRES_DB: lab
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - track_io_timing=on
+      - -c
+      - max_connections=200
+    shm_size: 1g
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./scripts:/lab/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d lab"]
+      interval: 5s
+      retries: 10

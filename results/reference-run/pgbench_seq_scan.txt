@@ -1,0 +1,13 @@
+pgbench (16.15 (Ubuntu 16.15-0ubuntu0.24.04.1))
+transaction type: pgbench/seq_scan.sql
+scaling factor: 1
+query mode: simple
+number of clients: 20
+number of threads: 2
+maximum number of tries: 1
+duration: 15 s
+number of transactions actually processed: 55
+number of failed transactions: 0 (0.000%)
+latency average = 6030.622 ms
+initial connection time = 19.626 ms
+tps = 3.316408 (without initial connection time)

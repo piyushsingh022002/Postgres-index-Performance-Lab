@@ -1,0 +1,77 @@
+SET
+DROP TABLE
+CREATE TABLE
+INSERT 0 5000000
+VACUUM
+=== 1. No index ===
+                                                   QUERY PLAN                                                    
+-----------------------------------------------------------------------------------------------------------------
+ Sort  (cost=115650.85..115650.88 rows=13 width=33) (actual time=267.830..267.833 rows=11 loops=1)
+   Sort Key: created_at DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=24471 read=16180
+   I/O Timings: shared read=24.315
+   ->  Seq Scan on orders  (cost=0.00..115650.61 rows=13 width=33) (actual time=20.458..267.793 rows=11 loops=1)
+         Filter: ((user_id = 42) AND (status = 'pending'::text))
+         Rows Removed by Filter: 4999989
+         Buffers: shared hit=24471 read=16180
+         I/O Timings: shared read=24.315
+ Planning:
+   Buffers: shared hit=56
+ Planning Time: 0.269 ms
+ JIT:
+   Functions: 2
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 0.403 ms, Inlining 0.000 ms, Optimization 0.478 ms, Emission 3.290 ms, Total 4.170 ms
+ Execution Time: 268.310 ms
+(18 rows)
+
+=== 2. Wrong order: (status, created_at, user_id) ===
+CREATE INDEX
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_orders_wrong on orders  (cost=0.43..38835.81 rows=13 width=33) (actual time=1.767..66.013 rows=11 loops=1)
+   Index Cond: ((status = 'pending'::text) AND (user_id = 42))
+   Buffers: shared hit=7 read=6165 written=3606
+   I/O Timings: shared read=9.484 write=7.882
+ Planning:
+   Buffers: shared hit=21 read=1
+   I/O Timings: shared read=0.008
+ Planning Time: 0.138 ms
+ Execution Time: 66.059 ms
+(9 rows)
+
+DROP INDEX
+=== 3. Right order: (user_id, status, created_at DESC) ===
+CREATE INDEX
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_orders_user_status_created on orders  (cost=0.43..56.69 rows=13 width=33) (actual time=0.028..0.092 rows=11 loops=1)
+   Index Cond: ((user_id = 42) AND (status = 'pending'::text))
+   Buffers: shared hit=11 read=3
+   I/O Timings: shared read=0.009
+ Planning:
+   Buffers: shared hit=22 read=1 dirtied=3
+   I/O Timings: shared read=0.008
+ Planning Time: 0.231 ms
+ Execution Time: 0.125 ms
+(9 rows)
+
+=== 4. Same index, query without the leading column -> cannot use it ===
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..140651.00 rows=933 width=33) (actual time=7.702..329.177 rows=131 loops=1)
+   Filter: ((status = 'pending'::text) AND (created_at > (now() - '01:00:00'::interval)))
+   Rows Removed by Filter: 4999869
+   Buffers: shared hit=21024 read=19627
+   I/O Timings: shared read=31.853
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.090 ms
+ JIT:
+   Functions: 2
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 0.452 ms, Inlining 0.000 ms, Optimization 0.394 ms, Emission 3.074 ms, Total 3.920 ms
+ Execution Time: 329.745 ms
+(13 rows)
+
