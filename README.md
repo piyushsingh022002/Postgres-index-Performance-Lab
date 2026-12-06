@@ -13,7 +13,8 @@
 
 **A reproducible benchmark on a 10-million-row table: sequential scans, planner cost estimation, B-tree indexes, write overhead, composite indexes and `EXPLAIN (ANALYZE, BUFFERS)`.**
 
-▶️ **[Watch the 5-minute video](YOUR_YOUTUBE_LINK)** · 📖 **[Concepts deep dive](docs/CONCEPTS.md)** · 🧾 **[EXPLAIN cheat sheet](docs/EXPLAIN_CHEATSHEET.md)** · ✅ **[Indexing checklist](docs/INDEXING_CHECKLIST.md)**
+▶️ **[Watch the 5-minute video](https://youtu.be/SdfPRgZzN1I?si=nKQNTqJpEZgcQewk
+ )** · 📖 **[Concepts deep dive](docs/CONCEPTS.md)** · 🧾 **[EXPLAIN cheat sheet](docs/EXPLAIN_CHEATSHEET.md)** · ✅ **[Indexing checklist](docs/INDEXING_CHECKLIST.md)**
 
 </div>
 
@@ -381,12 +382,12 @@ postgres-index-performance-lab/
 
 ## 👤 Author
 
-**YOUR NAME**, Software Engineer
+**Piyush Singh**, Software Engineer
 
-[![GitHub](https://img.shields.io/badge/GitHub-YOUR_GITHUB_USERNAME-181717?logo=github)](YOUR_GITHUB_URL)
-[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-0A66C2?logo=googlechrome&logoColor=white)](YOUR_PORTFOLIO_URL)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?logo=linkedin&logoColor=white)](YOUR_LINKEDIN_URL)
-[![YouTube](https://img.shields.io/badge/YouTube-Watch-FF0000?logo=youtube&logoColor=white)](YOUR_YOUTUBE_LINK)
+[![GitHub](https://img.shields.io/badge/GitHub-piyushsingh022002-181717?logo=github)](https://github.com/piyushsingh022002)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit-0A66C2?logo=googlechrome&logoColor=white)](portfoliopiyushsingh.vercel.app)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/piyushsingh02?utm_source=share_via&utm_content=profile&utm_medium=member_ios)
+[![YouTube](https://img.shields.io/badge/YouTube-Watch-FF0000?logo=youtube&logoColor=white)](https://youtu.be/SdfPRgZzN1I?si=nKQNTqJpEZgcQewk)
 
 If this helped you understand PostgreSQL a little better, a ⭐ on the repo is appreciated!
 
